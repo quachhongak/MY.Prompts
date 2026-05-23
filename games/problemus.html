@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Problemus — 100 problèmes CP</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background: linear-gradient(180deg, #E8F1FA 0%, #F5F9FD 100%);
+  color: #1a1a1a;
+  min-height: 100vh;
+  -webkit-user-select: none; user-select: none;
+  -webkit-text-size-adjust: 100%;
+}
+.container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+/* -------- HEADER -------- */
+.header {
+  background: #1F6AB4;
+  color: white;
+  padding: 22px 30px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 14px rgba(31, 106, 180, 0.25);
+  flex-wrap: wrap;
+}
+.header h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: 0.5px; }
+.progress {
+  font-size: 22px; font-weight: 700;
+  background: rgba(255,255,255,0.18);
+  padding: 8px 16px;
+  border-radius: 10px;
+}
+
+/* -------- HOME GRID -------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 12px;
+}
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(8, 1fr); } }
+@media (max-width: 640px) { .grid { grid-template-columns: repeat(5, 1fr); gap: 8px; } }
+
+.box {
+  aspect-ratio: 1;
+  background: white;
+  border: 3px solid #1F6AB4;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+  color: #1F6AB4;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.2s;
+  position: relative;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+.box:active { transform: scale(0.93); }
+.box.done {
+  background: #4CAF50;
+  border-color: #2E7D32;
+  color: white;
+}
+.box.done::after {
+  content: "✓";
+  position: absolute;
+  top: 2px; right: 6px;
+  font-size: 18px;
+  font-weight: 900;
+  color: white;
+}
+
+/* -------- EXERCISE -------- */
+.problem-card {
+  background: white;
+  border: 4px solid #1F6AB4;
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 6px 18px rgba(31, 106, 180, 0.18);
+}
+.problem-num {
+  display: inline-block;
+  background: #1F6AB4;
+  color: white;
+  padding: 10px 22px;
+  border-radius: 12px;
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 22px;
+}
+.problem-text { font-size: 28px; line-height: 1.55; margin-bottom: 10px; }
+.problem-bold { font-size: 30px; font-weight: 800; line-height: 1.5; margin-bottom: 32px; color: #1F2937; }
+
+.answer-area {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 20px;
+  background: #F5F9FD;
+  border-radius: 14px;
+}
+.answer-label { font-size: 26px; font-weight: 700; }
+.answer-input {
+  width: 200px;
+  height: 90px;
+  font-size: 60px;
+  font-weight: 800;
+  text-align: center;
+  border: 4px solid #1F6AB4;
+  border-radius: 14px;
+  outline: none;
+  color: #1F6AB4;
+  background: white;
+  -moz-appearance: textfield;
+}
+.answer-input::-webkit-outer-spin-button,
+.answer-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.answer-input:focus {
+  border-color: #FF9800;
+  box-shadow: 0 0 0 5px rgba(255, 152, 0, 0.25);
+}
+.answer-unit { font-size: 26px; font-weight: 600; }
+
+/* -------- BUTTONS -------- */
+.btn {
+  padding: 16px 28px;
+  font-size: 22px;
+  font-weight: 800;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.2s;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  font-family: inherit;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+.btn-primary { background: #4CAF50; color: white; }
+.btn-back { background: white; color: #1F6AB4; border: 3px solid #1F6AB4; }
+.btn-reset { background: #f44336; color: white; }
+.btn-next { background: #FF9800; color: white; }
+
+.actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+/* -------- FEEDBACK -------- */
+.feedback {
+  margin-top: 22px;
+  padding: 22px;
+  border-radius: 14px;
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+  display: none;
+}
+.feedback.correct {
+  background: #E8F5E9;
+  color: #1B5E20;
+  border: 3px solid #4CAF50;
+  display: block;
+}
+.feedback.wrong {
+  background: #FFEBEE;
+  color: #B71C1C;
+  border: 3px solid #f44336;
+  display: block;
+}
+.celebrate { font-size: 48px; display: inline-block; animation: pop 0.5s cubic-bezier(.2,1.4,.5,1); }
+@keyframes pop { 0% { transform: scale(0); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+.view { display: none; }
+.view.active { display: block; }
+
+@media (max-width: 640px) {
+  .header h1 { font-size: 22px; }
+  .progress { font-size: 18px; }
+  .problem-text { font-size: 22px; }
+  .problem-bold { font-size: 24px; }
+  .answer-input { width: 140px; height: 70px; font-size: 44px; }
+  .answer-label, .answer-unit { font-size: 20px; }
+  .btn { font-size: 18px; padding: 14px 22px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ============ HOME ============ -->
+  <div id="home" class="view active">
+    <div class="header">
+      <h1>PROBLEMUS — 100 problèmes</h1>
+      <div class="progress" id="progress">0 / 100 ✓</div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="actions" style="justify-content: center; margin-top: 32px;">
+      <button class="btn btn-reset" onclick="resetProgress()">Tout recommencer</button>
+    </div>
+  </div>
+
+  <!-- ============ EXERCISE ============ -->
+  <div id="exercise" class="view">
+    <div class="actions" style="margin-bottom: 20px;">
+      <button class="btn btn-back" onclick="goHome()">← Retour</button>
+    </div>
+    <div class="problem-card">
+      <div class="problem-num" id="ex-num">Problème 1</div>
+      <div class="problem-text" id="ex-text"></div>
+      <div class="problem-bold" id="ex-bold"></div>
+
+      <div class="answer-area">
+        <span class="answer-label">Réponse :</span>
+        <input type="number" inputmode="numeric" pattern="[0-9]*" class="answer-input" id="ex-input" autocomplete="off">
+        <span class="answer-unit" id="ex-unit"></span>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="checkAnswer()">Vérifier</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =========================================================
+//   100 PROBLEMS (text, bold question, unit, correct answer)
+// =========================================================
+const problems = [
+  { text: "Lucas a 3 bonbons. Sa maman lui en donne 2 de plus.", bold: "Combien Lucas a-t-il de bonbons maintenant ?", unit: "bonbons", answer: 5 },
+  { text: "Dans le jardin, il y a 4 papillons. 3 autres papillons arrivent.", bold: "Combien y a-t-il de papillons en tout ?", unit: "papillons", answer: 7 },
+  { text: "Emma a 5 billes rouges et 4 billes bleues.", bold: "Combien Emma a-t-elle de billes en tout ?", unit: "billes", answer: 9 },
+  { text: "Hugo a 6 voitures. Son frère lui en donne 3.", bold: "Combien Hugo a-t-il de voitures ?", unit: "voitures", answer: 9 },
+  { text: "Sur la table, il y a 7 pommes. Maman pose 2 pommes de plus.", bold: "Combien y a-t-il de pommes ?", unit: "pommes", answer: 9 },
+  { text: "Léa a 8 fleurs jaunes et 4 fleurs rouges.", bold: "Combien Léa a-t-elle de fleurs en tout ?", unit: "fleurs", answer: 12 },
+  { text: "Maxime a 6 cartes. Il en gagne 5 au jeu.", bold: "Combien Maxime a-t-il de cartes ?", unit: "cartes", answer: 11 },
+  { text: "Dans le panier, il y a 9 œufs. Mamie en ajoute 3.", bold: "Combien d'œufs y a-t-il dans le panier ?", unit: "œufs", answer: 12 },
+  { text: "Tom a 7 bonbons. Il achète 6 bonbons supplémentaires.", bold: "Combien Tom a-t-il de bonbons ?", unit: "bonbons", answer: 13 },
+  { text: "Sur la branche, il y a 5 oiseaux. 8 autres oiseaux les rejoignent.", bold: "Combien y a-t-il d'oiseaux ?", unit: "oiseaux", answer: 13 },
+
+  { text: "Sarah a 10 perles. Elle achète 7 perles de plus.", bold: "Combien Sarah a-t-elle de perles ?", unit: "perles", answer: 17 },
+  { text: "Dans la boîte, il y a 12 crayons. Le maître ajoute 5 crayons.", bold: "Combien y a-t-il de crayons dans la boîte ?", unit: "crayons", answer: 17 },
+  { text: "Pierre a 15 timbres. Son oncle lui en donne 4.", bold: "Combien Pierre a-t-il de timbres ?", unit: "timbres", answer: 19 },
+  { text: "Dans la classe, il y a 14 garçons et 6 filles.", bold: "Combien y a-t-il d'élèves dans la classe ?", unit: "élèves", answer: 20 },
+  { text: "Marc a 11 billes. Il en gagne 8 à la récréation.", bold: "Combien Marc a-t-il de billes maintenant ?", unit: "billes", answer: 19 },
+  { text: "Au parc, il y a 25 enfants. 10 nouveaux enfants arrivent.", bold: "Combien y a-t-il d'enfants au parc ?", unit: "enfants", answer: 35 },
+  { text: "Mamie a 30 fleurs dans son jardin. Elle plante 8 fleurs supplémentaires.", bold: "Combien Mamie a-t-elle de fleurs maintenant ?", unit: "fleurs", answer: 38 },
+  { text: "Le boulanger a vendu 20 baguettes le matin et 15 l'après-midi.", bold: "Combien a-t-il vendu de baguettes en tout ?", unit: "baguettes", answer: 35 },
+  { text: "Léo a 28 images. Son ami lui en donne 5.", bold: "Combien Léo a-t-il d'images maintenant ?", unit: "images", answer: 33 },
+  { text: "Dans le pré, il y a 22 vaches et 17 moutons.", bold: "Combien d'animaux y a-t-il dans le pré ?", unit: "animaux", answer: 39 },
+
+  { text: "Il y a 8 oiseaux sur l'arbre. 3 oiseaux s'envolent.", bold: "Combien d'oiseaux reste-t-il sur l'arbre ?", unit: "oiseaux", answer: 5 },
+  { text: "Léa a 10 bonbons. Elle en mange 4.", bold: "Combien Léa a-t-elle de bonbons maintenant ?", unit: "bonbons", answer: 6 },
+  { text: "Sur la table, il y a 9 verres. Papa en casse 2.", bold: "Combien de verres reste-t-il ?", unit: "verres", answer: 7 },
+  { text: "Tom a 12 billes. Il en perd 5 dans la cour.", bold: "Combien Tom a-t-il de billes ?", unit: "billes", answer: 7 },
+  { text: "Maman a acheté 15 œufs. Nous en mangeons 6.", bold: "Combien d'œufs reste-t-il ?", unit: "œufs", answer: 9 },
+  { text: "Dans le sac, il y a 14 bonbons. Anna en prend 5.", bold: "Combien de bonbons reste-t-il dans le sac ?", unit: "bonbons", answer: 9 },
+  { text: "Il y a 11 enfants dans la cour. 4 enfants rentrent en classe.", bold: "Combien d'enfants reste-t-il dans la cour ?", unit: "enfants", answer: 7 },
+  { text: "Marc a 13 cartes. Il en donne 6 à son frère.", bold: "Combien Marc a-t-il de cartes ?", unit: "cartes", answer: 7 },
+  { text: "Le fleuriste a 16 roses. Il en vend 7.", bold: "Combien de roses lui reste-t-il ?", unit: "roses", answer: 9 },
+  { text: "Lucie a 18 perles. Elle en perd 9.", bold: "Combien Lucie a-t-elle de perles ?", unit: "perles", answer: 9 },
+
+  { text: "Papi a 20 carottes dans son potager. Il en mange 5.", bold: "Combien de carottes reste-t-il ?", unit: "carottes", answer: 15 },
+  { text: "Dans la classe, il y a 24 élèves. 8 élèves sont absents.", bold: "Combien d'élèves sont présents ?", unit: "élèves", answer: 16 },
+  { text: "Marie a 25 timbres. Elle en donne 10 à son frère.", bold: "Combien Marie a-t-elle de timbres ?", unit: "timbres", answer: 15 },
+  { text: "Le boulanger a préparé 30 croissants. Il en vend 12.", bold: "Combien de croissants reste-t-il ?", unit: "croissants", answer: 18 },
+  { text: "Léo a 28 billes. Il en perd 14 au jeu.", bold: "Combien Léo a-t-il de billes maintenant ?", unit: "billes", answer: 14 },
+  { text: "Mamie a 35 œufs. Elle en utilise 7 pour un gâteau.", bold: "Combien d'œufs reste-t-il ?", unit: "œufs", answer: 28 },
+  { text: "Il y a 40 enfants à la fête. 15 enfants partent.", bold: "Combien d'enfants reste-t-il à la fête ?", unit: "enfants", answer: 25 },
+  { text: "Papa a 50 euros. Il dépense 22 euros au marché.", bold: "Combien d'euros reste-t-il à Papa ?", unit: "euros", answer: 28 },
+  { text: "Dans le panier, il y a 27 fraises. Tom en mange 9.", bold: "Combien de fraises reste-t-il ?", unit: "fraises", answer: 18 },
+  { text: "Le maître a 32 cahiers. Il en distribue 18.", bold: "Combien de cahiers reste-t-il au maître ?", unit: "cahiers", answer: 14 },
+
+  { text: "Maman achète 4 paquets de bonbons. Chaque paquet contient 5 bonbons.", bold: "Combien y a-t-il de bonbons en tout ?", unit: "bonbons", answer: 20 },
+  { text: "Le maître range des stylos dans 3 boîtes. Dans chaque boîte, il y a 6 stylos.", bold: "Combien y a-t-il de stylos en tout ?", unit: "stylos", answer: 18 },
+  { text: "Dans le jardin, il y a 5 rangs de salades. Chaque rang contient 4 salades.", bold: "Combien y a-t-il de salades en tout ?", unit: "salades", answer: 20 },
+  { text: "Mamie prépare 6 assiettes. Sur chaque assiette, elle pose 3 biscuits.", bold: "Combien de biscuits a-t-elle posés ?", unit: "biscuits", answer: 18 },
+  { text: "Papi a 2 sacs. Dans chaque sac, il y a 10 pommes.", bold: "Combien de pommes a-t-il en tout ?", unit: "pommes", answer: 20 },
+  { text: "Léa range ses billes dans 4 boîtes. Chaque boîte contient 5 billes.", bold: "Combien Léa a-t-elle de billes ?", unit: "billes", answer: 20 },
+  { text: "Tom a 3 boîtes de feutres. Chaque boîte contient 8 feutres.", bold: "Combien Tom a-t-il de feutres ?", unit: "feutres", answer: 24 },
+  { text: "Au stade, il y a 5 équipes. Chaque équipe a 4 joueurs.", bold: "Combien y a-t-il de joueurs en tout ?", unit: "joueurs", answer: 20 },
+  { text: "Maman achète 6 paquets de gâteaux. Chaque paquet contient 10 gâteaux.", bold: "Combien y a-t-il de gâteaux en tout ?", unit: "gâteaux", answer: 60 },
+  { text: "Le fermier a 4 enclos. Dans chaque enclos, il y a 5 lapins.", bold: "Combien de lapins a-t-il en tout ?", unit: "lapins", answer: 20 },
+
+  { text: "Dans la classe, il y a 20 élèves. 12 sont des filles, les autres sont des garçons.", bold: "Combien y a-t-il de garçons ?", unit: "garçons", answer: 8 },
+  { text: "Mamie a 18 fleurs : 8 sont des roses, les autres sont des tulipes.", bold: "Combien y a-t-il de tulipes ?", unit: "tulipes", answer: 10 },
+  { text: "Le bouquet contient 15 fleurs. Il y a 7 marguerites, le reste sont des roses.", bold: "Combien y a-t-il de roses ?", unit: "roses", answer: 8 },
+  { text: "Dans le panier, il y a 16 fruits. 9 sont des pommes, les autres sont des poires.", bold: "Combien y a-t-il de poires ?", unit: "poires", answer: 7 },
+  { text: "Sur le parking, il y a 22 véhicules : 14 voitures et le reste des motos.", bold: "Combien y a-t-il de motos ?", unit: "motos", answer: 8 },
+
+  { text: "Léa achète un livre à 8 euros. Elle donne un billet de 10 euros au caissier.", bold: "Combien le caissier lui rend-il ?", unit: "euros", answer: 2 },
+  { text: "Tom achète un jouet à 15 euros. Il donne un billet de 20 euros.", bold: "Combien le caissier lui rend-il ?", unit: "euros", answer: 5 },
+  { text: "Papa achète un panier de fruits à 12 euros. Il donne un billet de 20 euros.", bold: "Combien le caissier lui rend-il ?", unit: "euros", answer: 8 },
+  { text: "Marie achète un cadeau à 17 euros. Elle donne un billet de 20 euros.", bold: "Combien la caissière lui rend-elle ?", unit: "euros", answer: 3 },
+  { text: "Hugo achète un ballon à 9 euros. Il donne un billet de 10 euros.", bold: "Combien le caissier lui rend-il ?", unit: "euros", answer: 1 },
+  { text: "Anna achète une trousse à 6 euros et un cahier à 3 euros.", bold: "Combien doit-elle payer en tout ?", unit: "euros", answer: 9 },
+  { text: "Au marché, Maman achète 2 kilos de pommes à 3 euros le kilo.", bold: "Combien Maman doit-elle payer ?", unit: "euros", answer: 6 },
+  { text: "Sarah achète 3 cahiers à 4 euros chacun.", bold: "Combien Sarah doit-elle payer ?", unit: "euros", answer: 12 },
+  { text: "Lucas achète un pain à 2 euros et un gâteau à 5 euros. Il donne un billet de 10 euros.", bold: "Combien le caissier lui rend-il ?", unit: "euros", answer: 3 },
+
+  { text: "Mamie plante des fleurs : un rang de 5 tulipes, un rang de 4 roses et un rang de 3 marguerites.", bold: "Combien de fleurs Mamie a-t-elle plantées ?", unit: "fleurs", answer: 12 },
+  { text: "Léo a 6 billes rouges, 3 billes vertes et 4 billes bleues.", bold: "Combien Léo a-t-il de billes en tout ?", unit: "billes", answer: 13 },
+  { text: "Dans le panier, il y a 8 pommes, 5 poires et 2 oranges.", bold: "Combien y a-t-il de fruits en tout ?", unit: "fruits", answer: 15 },
+  { text: "Tom a 10 voitures, 5 motos et 3 camions.", bold: "Combien Tom a-t-il de véhicules ?", unit: "véhicules", answer: 18 },
+  { text: "Anna a 7 stylos rouges, 6 stylos bleus et 4 stylos verts.", bold: "Combien Anna a-t-elle de stylos en tout ?", unit: "stylos", answer: 17 },
+  { text: "À l'école, il y a 9 garçons en CP, 8 garçons en CE1 et 5 garçons en CE2.", bold: "Combien y a-t-il de garçons en tout ?", unit: "garçons", answer: 22 },
+
+  { text: "Lucas a 12 bonbons. Il en mange 3, puis sa maman lui en donne 5.", bold: "Combien Lucas a-t-il de bonbons maintenant ?", unit: "bonbons", answer: 14 },
+  { text: "Léa a 20 perles. Elle en perd 8, puis elle en achète 6.", bold: "Combien Léa a-t-elle de perles ?", unit: "perles", answer: 18 },
+  { text: "Tom avait 15 cartes. Il en a gagné 4 et en a donné 7 à son frère.", bold: "Combien Tom a-t-il de cartes maintenant ?", unit: "cartes", answer: 12 },
+  { text: "Maman achète 10 œufs. Elle en utilise 4 pour un gâteau et 2 pour une omelette.", bold: "Combien d'œufs reste-t-il ?", unit: "œufs", answer: 4 },
+  { text: "Dans le panier, il y a 6 pommes. Papa ajoute 5 pommes puis enlève 3.", bold: "Combien y a-t-il de pommes maintenant ?", unit: "pommes", answer: 8 },
+
+  { text: "Léo a 9 ans. Son grand frère a 5 ans de plus que lui.", bold: "Quel âge a son grand frère ?", unit: "ans", answer: 14 },
+  { text: "Marie a 8 ans. Sa petite sœur a 3 ans de moins qu'elle.", bold: "Quel âge a sa petite sœur ?", unit: "ans", answer: 5 },
+  { text: "Dans la bibliothèque, il y a 15 livres sur l'étagère du haut et 12 livres sur l'étagère du bas.", bold: "Combien y a-t-il de livres en tout ?", unit: "livres", answer: 27 },
+  { text: "Papa a 25 outils dans sa caisse. Il achète 6 nouveaux outils.", bold: "Combien Papa a-t-il d'outils maintenant ?", unit: "outils", answer: 31 },
+  { text: "Dans le poulailler, il y a 14 poules. 5 poules s'échappent.", bold: "Combien de poules reste-t-il ?", unit: "poules", answer: 9 },
+  { text: "Léa lit 6 pages le lundi et 8 pages le mardi.", bold: "Combien de pages Léa a-t-elle lues ?", unit: "pages", answer: 14 },
+  { text: "Sur la table, il y a 4 verres. Maman ajoute 3 verres.", bold: "Combien de verres y a-t-il sur la table ?", unit: "verres", answer: 7 },
+  { text: "Hugo a 8 pièces de 1 euro. Il en perd 3.", bold: "Combien de pièces Hugo a-t-il maintenant ?", unit: "pièces", answer: 5 },
+  { text: "Au zoo, il y a 6 lions et 4 tigres.", bold: "Combien d'animaux y a-t-il en tout ?", unit: "animaux", answer: 10 },
+  { text: "Maman cuisine 12 crêpes. Nous en mangeons 7.", bold: "Combien de crêpes reste-t-il ?", unit: "crêpes", answer: 5 },
+
+  { text: "Dans le bassin, il y a 9 poissons rouges et 3 poissons jaunes.", bold: "Combien y a-t-il de poissons en tout ?", unit: "poissons", answer: 12 },
+  { text: "Le maître range 4 sacs. Dans chaque sac, il y a 5 ballons.", bold: "Combien y a-t-il de ballons en tout ?", unit: "ballons", answer: 20 },
+  { text: "Papi distribue 2 bonbons à chacun de ses 6 petits-enfants.", bold: "Combien Papi a-t-il distribué de bonbons ?", unit: "bonbons", answer: 12 },
+  { text: "Dans le bus, il y a 18 personnes. À l'arrêt, 7 personnes descendent.", bold: "Combien reste-t-il de personnes dans le bus ?", unit: "personnes", answer: 11 },
+  { text: "Léa achète 5 paquets de gommes. Chaque paquet contient 3 gommes.", bold: "Combien Léa a-t-elle de gommes ?", unit: "gommes", answer: 15 },
+  { text: "Maman a 20 fleurs. Elle en met 8 dans un vase et le reste dans un autre vase.", bold: "Combien de fleurs y a-t-il dans le deuxième vase ?", unit: "fleurs", answer: 12 },
+  { text: "Marc a 6 ans. Dans 4 ans, quel âge aura-t-il ?", bold: "Quel âge aura Marc dans 4 ans ?", unit: "ans", answer: 10 },
+  { text: "Anna a 10 ans. Il y a 3 ans, quel âge avait-elle ?", bold: "Quel âge avait Anna il y a 3 ans ?", unit: "ans", answer: 7 },
+  { text: "Dans la cour, il y a 13 enfants. 6 enfants entrent en classe et 4 nouveaux enfants arrivent.", bold: "Combien d'enfants y a-t-il maintenant dans la cour ?", unit: "enfants", answer: 11 },
+  { text: "Sarah lit 10 pages le matin, 5 pages l'après-midi et 8 pages le soir.", bold: "Combien de pages Sarah a-t-elle lues dans la journée ?", unit: "pages", answer: 23 },
+
+  { text: "Au magasin, un cahier coûte 2 euros. Léa achète 4 cahiers.", bold: "Combien Léa doit-elle payer ?", unit: "euros", answer: 8 },
+  { text: "Maman achète une baguette à 1 euro et un gâteau à 6 euros. Elle donne un billet de 10 euros.", bold: "Combien la boulangère lui rend-elle ?", unit: "euros", answer: 3 },
+  { text: "Tom a 30 timbres. Il en colle 12 et en perd 5.", bold: "Combien de timbres reste-t-il à Tom ?", unit: "timbres", answer: 13 },
+  { text: "Dans le verger, il y a 4 pommiers. Chaque pommier donne 10 pommes.", bold: "Combien de pommes y a-t-il en tout ?", unit: "pommes", answer: 40 },
+  { text: "Au restaurant, Léo prend un menu à 12 euros et son frère un menu à 15 euros. Leur papa donne un billet de 50 euros.", bold: "Combien le serveur lui rend-il ?", unit: "euros", answer: 23 },
+];
+
+// =========================================================
+//   STATE + LOCALSTORAGE
+// =========================================================
+const STORAGE_KEY = 'problemus_progress_v1';
+let progress = {};
+let currentProblem = null;
+
+function loadProgress() {
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  } catch(e) { progress = {}; }
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch(e) {}
+}
+
+// =========================================================
+//   VIEWS
+// =========================================================
+function renderHome() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  problems.forEach((p, i) => {
+    const n = i + 1;
+    const box = document.createElement('div');
+    box.className = 'box' + (progress[n] ? ' done' : '');
+    box.textContent = n;
+    box.addEventListener('click', () => openProblem(n));
+    grid.appendChild(box);
+  });
+  const doneCount = Object.keys(progress).filter(k => progress[k]).length;
+  document.getElementById('progress').textContent = `${doneCount} / 100 ✓`;
+}
+
+function openProblem(n) {
+  currentProblem = n;
+  const p = problems[n - 1];
+  document.getElementById('ex-num').textContent = `Problème ${n}`;
+  document.getElementById('ex-text').textContent = p.text;
+  document.getElementById('ex-bold').textContent = p.bold;
+  document.getElementById('ex-unit').textContent = p.unit + (progress[n] ? '  ✓' : '');
+  document.getElementById('ex-input').value = '';
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  document.getElementById('home').classList.remove('active');
+  document.getElementById('exercise').classList.add('active');
+
+  setTimeout(() => document.getElementById('ex-input').focus(), 120);
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  document.getElementById('exercise').classList.remove('active');
+  document.getElementById('home').classList.add('active');
+  renderHome();
+  window.scrollTo(0, 0);
+}
+
+function checkAnswer() {
+  const input = document.getElementById('ex-input');
+  const val = input.value.trim();
+  const fb = document.getElementById('feedback');
+
+  if (val === '') {
+    fb.className = 'feedback wrong';
+    fb.innerHTML = '✏️ Écris ta réponse dans la case.';
+    input.focus();
+    return;
+  }
+
+  const userAnswer = parseInt(val, 10);
+  const correct = problems[currentProblem - 1].answer;
+
+  if (userAnswer === correct) {
+    fb.className = 'feedback correct';
+    fb.innerHTML = '<span class="celebrate">🎉</span><br>Bravo ! C\'est correct !';
+    progress[currentProblem] = true;
+    saveProgress();
+    document.getElementById('ex-unit').textContent = problems[currentProblem - 1].unit + '  ✓';
+    setTimeout(() => goHome(), 1800);
+  } else {
+    fb.className = 'feedback wrong';
+    fb.innerHTML = '❌ Essaie encore ! 💪';
+    input.select();
+  }
+}
+
+function resetProgress() {
+  if (confirm('Es-tu sûr de vouloir tout recommencer ? Tous les ✓ seront effacés.')) {
+    progress = {};
+    saveProgress();
+    renderHome();
+  }
+}
+
+// =========================================================
+//   INIT
+// =========================================================
+loadProgress();
+renderHome();
+
+// Enter = validate
+document.getElementById('ex-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); checkAnswer(); }
+});
+
+// Prevent iOS double-tap zoom inside the input
+document.getElementById('ex-input').addEventListener('touchend', (e) => {
+  // allow focusing — no preventDefault here, but stop bubbling
+  e.stopPropagation();
+});
+</script>
+</body>
+</html>
