@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+  <title>Typing Sprouts - 100 Kids Exercises</title>
+  <link rel="preconnect"
+        href="https://fonts.googleapis.com">
+  <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fredoka:wght@500;700&display=swap"
+        rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #fff2b5;
+      --bg-mid: #baf7d3;
+      --bg-bottom: #b8e5ff;
+      --ink: #1f2a44;
+      --card: #ffffff;
+      --accent-blue: #2f74ff;
+      --accent-green: #20b15a;
+      --accent-orange: #ff8a00;
+      --accent-red: #d62828;
+      --accent-yellow: #ffd43b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Baloo 2", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255, 255, 255, 0.7) 0 120px, transparent 120px),
+        radial-gradient(circle at 90% 20%, rgba(255, 255, 255, 0.75) 0 90px, transparent 90px),
+        linear-gradient(180deg, var(--bg-top), var(--bg-mid) 46%, var(--bg-bottom));
+    }
+
+    .container {
+      width: min(1080px, 95vw);
+      margin: 0 auto;
+      padding: 20px 0 30px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: fade-in 250ms ease;
+    }
+
+    @keyframes fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      background: var(--card);
+      border: 4px solid #ffc83d;
+      border-radius: 24px;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1.4fr repeat(3, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+
+    .title-block {
+      background: linear-gradient(135deg, #ff8a00, #ffca38);
+      color: #fff;
+      border-radius: 18px;
+      padding: 14px 16px;
+      min-height: 90px;
+    }
+
+    .title {
+      margin: 0;
+      font-family: "Fredoka", "Baloo 2", sans-serif;
+      font-size: clamp(28px, 4vw, 40px);
+      letter-spacing: 0.4px;
+      line-height: 1;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      font-size: 19px;
+      line-height: 1.1;
+    }
+
+    .stat {
+      background: #ffffff;
+      border: 3px solid #dfe8ff;
+      border-radius: 14px;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 15px;
+      color: #5c6380;
+      line-height: 1;
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .points .stat-value {
+      color: var(--accent-green);
+    }
+
+    .completed .stat-value {
+      color: var(--accent-blue);
+    }
+
+    .left .stat-value {
+      color: #8f36ff;
+    }
+
+    .grid-wrap {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 24px;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      padding: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .exercise-box {
+      border: 3px solid #1f5eff;
+      background: #ffffff;
+      color: #1f5eff;
+      border-radius: 14px;
+      min-height: 60px;
+      font-size: 24px;
+      font-weight: 800;
+      font-family: "Fredoka", "Baloo 2", sans-serif;
+      cursor: pointer;
+      position: relative;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+
+    .exercise-box:hover,
+    .exercise-box:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(31, 94, 255, 0.2);
+      outline: none;
+    }
+
+    .exercise-box.done {
+      border-color: #178f45;
+      background: #e8ffef;
+      color: #178f45;
+    }
+
+    .exercise-box.done::after {
+      content: "\2713";
+      position: absolute;
+      top: 3px;
+      right: 8px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .btn-row {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-family: "Fredoka", "Baloo 2", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-home {
+      background: #ffffff;
+      border: 3px solid var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .btn-reset {
+      background: #ff4f4f;
+      color: #fff;
+    }
+
+    .exercise-card {
+      background: #ffffff;
+      border: 4px solid #fbbf24;
+      border-radius: 24px;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+      padding: clamp(16px, 3vw, 28px);
+    }
+
+    .ex-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ex-num {
+      background: #2f74ff;
+      color: #fff;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .match-rule {
+      color: #5f6785;
+      font-size: 16px;
+    }
+
+    .target-card {
+      margin-top: 14px;
+      background: #f7fbff;
+      border: 3px solid #d8e7ff;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .target-label {
+      margin: 0;
+      font-size: 15px;
+      color: #5f6785;
+    }
+
+    .target-text {
+      margin: 2px 0 0;
+      font-size: clamp(28px, 4.5vw, 42px);
+      line-height: 1.1;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .input-wrap {
+      margin-top: 16px;
+    }
+
+    .input-label {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .typing-input {
+      width: 100%;
+      border-radius: 14px;
+      border: 3px solid #2f74ff;
+      padding: 12px 14px;
+      font-size: clamp(24px, 4vw, 34px);
+      font-family: "Baloo 2", "Segoe UI", sans-serif;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .typing-input:focus {
+      outline: 0;
+      border-color: #ff8a00;
+      box-shadow: 0 0 0 5px rgba(255, 138, 0, 0.2);
+    }
+
+    .preview-card {
+      margin-top: 12px;
+      border: 3px dashed #b7cbff;
+      border-radius: 14px;
+      background: #ffffff;
+      min-height: 82px;
+      padding: 12px;
+    }
+
+    .preview-title {
+      margin: 0;
+      font-size: 15px;
+      color: #5f6785;
+    }
+
+    .preview-text {
+      margin-top: 4px;
+      font-size: clamp(25px, 4vw, 36px);
+      font-weight: 700;
+      line-height: 1.2;
+      word-break: break-word;
+      white-space: pre-wrap;
+      min-height: 42px;
+    }
+
+    .char-correct {
+      color: #101010;
+    }
+
+    .char-wrong {
+      color: var(--accent-red);
+    }
+
+    .char-pending {
+      color: #9aa0b8;
+    }
+
+    .char-extra {
+      color: var(--accent-red);
+      text-decoration: underline;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 23px;
+      font-weight: 800;
+      display: none;
+      text-align: center;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.success {
+      background: #e8ffef;
+      color: #17723a;
+      border: 3px solid #2ab663;
+    }
+
+    .feedback.info {
+      background: #eef4ff;
+      color: #2458c6;
+      border: 3px solid #7ca4ff;
+    }
+
+    .error-note {
+      margin-top: 14px;
+      border-radius: 14px;
+      border: 3px solid #f67d7d;
+      background: #ffecec;
+      color: #9f2020;
+      padding: 12px;
+      display: none;
+    }
+
+    .error-note.show {
+      display: block;
+    }
+
+    @media (max-width: 980px) {
+      .header {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .title-block {
+        grid-column: span 2;
+      }
+
+      .grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .header {
+        grid-template-columns: 1fr;
+      }
+
+      .title-block {
+        grid-column: auto;
+      }
+
+      .grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .exercise-box {
+        min-height: 56px;
+        font-size: 20px;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <section id="home-view"
+             class="view active"
+             aria-label="Typing game home">
+      <div class="header">
+        <div class="title-block">
+          <h1 class="title">Typing Sprouts</h1>
+          <p class="subtitle">100 fun typing exercises</p>
+        </div>
+
+        <div class="stat points">
+          <div class="stat-label">Points</div>
+          <div id="points-value"
+               class="stat-value">0</div>
+        </div>
+
+        <div class="stat completed">
+          <div class="stat-label">Completed</div>
+          <div id="completed-value"
+               class="stat-value">0 / 100</div>
+        </div>
+
+        <div class="stat left">
+          <div class="stat-label">Left</div>
+          <div id="left-value"
+               class="stat-value">100</div>
+        </div>
+      </div>
+
+      <div class="grid-wrap">
+        <div id="exercise-grid"
+             class="grid"
+             aria-label="Exercise list"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="reset-btn"
+                class="btn btn-reset"
+                type="button">Reset score</button>
+      </div>
+
+      <div id="load-error"
+           class="error-note"
+           role="alert"></div>
+    </section>
+
+    <section id="exercise-view"
+             class="view"
+             aria-label="Typing exercise">
+      <div class="btn-row">
+        <button id="back-btn"
+                class="btn btn-home"
+                type="button">Back to exercises</button>
+      </div>
+
+      <div class="exercise-card">
+        <div class="ex-top">
+          <div id="exercise-number"
+               class="ex-num">Exercise 1</div>
+          <div class="match-rule">Matching is case-insensitive. Spaces and punctuation must match.</div>
+        </div>
+
+        <div class="target-card">
+          <p class="target-label">Type this:</p>
+          <p id="target-text"
+             class="target-text"></p>
+        </div>
+
+        <div class="input-wrap">
+          <p class="input-label">Your turn:</p>
+          <label for="typing-input"
+                 class="sr-only"
+                 style="position:absolute;left:-9999px;">Type the prompt</label>
+          <input id="typing-input"
+                 class="typing-input"
+                 type="text"
+                 autocomplete="off"
+                 spellcheck="false" />
+        </div>
+
+        <div class="preview-card"
+             aria-live="polite"
+             aria-atomic="true">
+          <p class="preview-title">Live letter check</p>
+          <div id="preview-text"
+               class="preview-text"></div>
+        </div>
+
+        <div id="exercise-feedback"
+             class="feedback info show">Start typing. Correct letters are black and mistakes are red.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "typing_sprouts_progress_v1";
+      const SUCCESS_DELAY_MS = 1100;
+
+      const state = {
+        exercises: [],
+        completed: {},
+        points: 0,
+        currentExerciseId: null,
+        isCompleting: false
+      };
+
+      const el = {
+        homeView: document.getElementById("home-view"),
+        exerciseView: document.getElementById("exercise-view"),
+        grid: document.getElementById("exercise-grid"),
+        pointsValue: document.getElementById("points-value"),
+        completedValue: document.getElementById("completed-value"),
+        leftValue: document.getElementById("left-value"),
+        loadError: document.getElementById("load-error"),
+        resetBtn: document.getElementById("reset-btn"),
+        backBtn: document.getElementById("back-btn"),
+        exerciseNumber: document.getElementById("exercise-number"),
+        targetText: document.getElementById("target-text"),
+        typingInput: document.getElementById("typing-input"),
+        previewText: document.getElementById("preview-text"),
+        feedback: document.getElementById("exercise-feedback")
+      };
+
+      function isLetter(char) {
+        return /^[a-z]$/i.test(char);
+      }
+
+      function charsEqual(a, b) {
+        if (isLetter(a) && isLetter(b)) {
+          return a.toLowerCase() === b.toLowerCase();
+        }
+        return a === b;
+      }
+
+      function stringsMatchByRule(typed, target) {
+        if (typed.length !== target.length) {
+          return false;
+        }
+
+        for (let i = 0; i < target.length; i += 1) {
+          if (!charsEqual(typed[i], target[i])) {
+            return false;
+          }
+        }
+
+        return true;
+      }
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return;
+          }
+
+          const parsed = JSON.parse(raw);
+          const completed = parsed && typeof parsed.completed === "object" ? parsed.completed : {};
+          state.completed = completed;
+          state.points = Number.isFinite(parsed.points) ? parsed.points : Object.keys(completed).length;
+        } catch (error) {
+          state.completed = {};
+          state.points = 0;
+        }
+      }
+
+      function saveProgress() {
+        const payload = {
+          completed: state.completed,
+          points: state.points
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      }
+
+      function findCurrentExercise() {
+        return state.exercises.find(function (item) {
+          return item.id === state.currentExerciseId;
+        }) || null;
+      }
+
+      function setFeedback(message, mode) {
+        el.feedback.className = "feedback show " + mode;
+        el.feedback.textContent = message;
+      }
+
+      function updateSummary() {
+        const completedCount = Object.keys(state.completed).filter(function (key) {
+          return Boolean(state.completed[key]);
+        }).length;
+
+        el.pointsValue.textContent = String(state.points);
+        el.completedValue.textContent = completedCount + " / " + state.exercises.length;
+        el.leftValue.textContent = String(state.exercises.length - completedCount);
+      }
+
+      function renderHomeGrid() {
+        el.grid.innerHTML = "";
+
+        state.exercises.forEach(function (exercise) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "exercise-box" + (state.completed[exercise.id] ? " done" : "");
+          button.textContent = String(exercise.id);
+          button.setAttribute("aria-label", "Exercise " + exercise.id);
+          button.addEventListener("click", function () {
+            openExercise(exercise.id);
+          });
+          el.grid.appendChild(button);
+        });
+      }
+
+      function showHome() {
+        el.exerciseView.classList.remove("active");
+        el.homeView.classList.add("active");
+        renderHomeGrid();
+        updateSummary();
+      }
+
+      function previewMarkup(typed, target) {
+        let html = "";
+        const maxLength = Math.max(target.length, typed.length);
+
+        for (let i = 0; i < maxLength; i += 1) {
+          const t = typed[i];
+          const expected = target[i];
+
+          if (i >= typed.length && expected !== undefined) {
+            html += '<span class="char-pending">' + escapeHtml(expected) + "</span>";
+          } else if (i < target.length) {
+            const cls = charsEqual(t, expected) ? "char-correct" : "char-wrong";
+            html += '<span class="' + cls + '">' + escapeHtml(t) + "</span>";
+          } else {
+            html += '<span class="char-extra">' + escapeHtml(t) + "</span>";
+          }
+        }
+
+        if (!html) {
+          html = '<span class="char-pending">Start typing...</span>';
+        }
+
+        return html;
+      }
+
+      function escapeHtml(value) {
+        return value
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function updatePreviewAndCheck() {
+        const exercise = findCurrentExercise();
+        if (!exercise) {
+          return;
+        }
+
+        const typed = el.typingInput.value;
+        const target = exercise.text;
+
+        el.previewText.innerHTML = previewMarkup(typed, target);
+
+        if (!state.isCompleting && stringsMatchByRule(typed, target)) {
+          state.isCompleting = true;
+          const wasCompleted = Boolean(state.completed[exercise.id]);
+
+          if (!wasCompleted) {
+            state.completed[exercise.id] = true;
+            state.points += 1;
+            saveProgress();
+          }
+
+          setFeedback("\u2713 Great! You got it.", "success");
+          renderHomeGrid();
+          updateSummary();
+
+          window.setTimeout(function () {
+            state.isCompleting = false;
+            goToNextExerciseOrHome(exercise.id);
+          }, SUCCESS_DELAY_MS);
+        } else if (!state.isCompleting) {
+          setFeedback("Keep going. Correct letters are black and mistakes are red.", "info");
+        }
+      }
+
+      function goToNextExerciseOrHome(currentId) {
+        const nextId = currentId + 1;
+        const next = state.exercises.find(function (item) {
+          return item.id === nextId;
+        });
+
+        if (!next) {
+          showHome();
+          return;
+        }
+
+        openExercise(next.id);
+      }
+
+      function openExercise(id) {
+        const exercise = state.exercises.find(function (item) {
+          return item.id === id;
+        });
+
+        if (!exercise) {
+          return;
+        }
+
+        state.currentExerciseId = id;
+        state.isCompleting = false;
+
+        el.homeView.classList.remove("active");
+        el.exerciseView.classList.add("active");
+
+        el.exerciseNumber.textContent = "Exercise " + String(exercise.id);
+        el.targetText.textContent = exercise.text;
+        el.typingInput.value = "";
+        el.previewText.innerHTML = previewMarkup("", exercise.text);
+
+        if (state.completed[id]) {
+          setFeedback("Already completed. Type it again for practice.", "info");
+        } else {
+          setFeedback("Start typing. Correct letters are black and mistakes are red.", "info");
+        }
+
+        window.setTimeout(function () {
+          el.typingInput.focus();
+        }, 40);
+      }
+
+      function resetProgress() {
+        const ok = window.confirm("Reset all points and completion?\nThis will clear your local score.");
+        if (!ok) {
+          return;
+        }
+
+        state.completed = {};
+        state.points = 0;
+        saveProgress();
+        renderHomeGrid();
+        updateSummary();
+      }
+
+      function showLoadError(message) {
+        el.loadError.textContent = message;
+        el.loadError.classList.add("show");
+      }
+
+      async function loadExercises() {
+        try {
+          const response = await fetch("./data/typing-exercises.json", { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error("Could not read typing-exercises.json");
+          }
+
+          const payload = await response.json();
+          const exercises = payload && Array.isArray(payload.exercises) ? payload.exercises : [];
+
+          if (exercises.length !== 100) {
+            throw new Error("The JSON file must contain exactly 100 exercises.");
+          }
+
+          const hasBadItem = exercises.some(function (item, index) {
+            return !item || item.id !== index + 1 || typeof item.text !== "string" || !item.text.trim();
+          });
+
+          if (hasBadItem) {
+            throw new Error("Each exercise needs id 1..100 and a non-empty text.");
+          }
+
+          state.exercises = exercises;
+          return true;
+        } catch (error) {
+          showLoadError(
+            "Could not load the JSON file. Open this folder with a local server so fetch can read games/data/typing-exercises.json."
+          );
+          return false;
+        }
+      }
+
+      function attachEvents() {
+        el.backBtn.addEventListener("click", showHome);
+        el.resetBtn.addEventListener("click", resetProgress);
+        el.typingInput.addEventListener("input", updatePreviewAndCheck);
+
+        el.typingInput.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" && !state.isCompleting) {
+            updatePreviewAndCheck();
+          }
+        });
+      }
+
+      async function init() {
+        attachEvents();
+        const loaded = await loadExercises();
+        if (!loaded) {
+          el.resetBtn.disabled = true;
+          return;
+        }
+
+        loadProgress();
+        renderHomeGrid();
+        updateSummary();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+
+</html>
