@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+  <title>Sky Sprint - Jump Game</title>
+  <link rel="preconnect"
+        href="https://fonts.googleapis.com">
+  <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fredoka:wght@500;700&display=swap"
+        rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1f2a44;
+      --card: #ffffff;
+      --blue: #2f74ff;
+      --green: #20b15a;
+      --red: #d62828;
+      --orange: #ff8a00;
+      --shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Baloo 2", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 10%, rgba(255, 255, 255, 0.75) 0 130px, transparent 130px),
+        radial-gradient(circle at 90% 16%, rgba(255, 255, 255, 0.7) 0 90px, transparent 90px),
+        linear-gradient(180deg, #ffeaa0, #bff4c6 42%, #a8dbff);
+    }
+
+    .container {
+      width: min(1100px, 96vw);
+      margin: 16px auto 28px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: 1.2fr repeat(3, 1fr);
+      gap: 10px;
+      background: var(--card);
+      border-radius: 18px;
+      border: 4px solid #ffd14f;
+      box-shadow: var(--shadow);
+      padding: 10px;
+    }
+
+    .title {
+      background: linear-gradient(135deg, #ff8a00, #ffca38);
+      color: white;
+      border-radius: 14px;
+      padding: 10px 14px;
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-family: "Fredoka", "Baloo 2", sans-serif;
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1;
+    }
+
+    .title p {
+      margin: 7px 0 0;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .stat {
+      border: 3px solid #dfe8ff;
+      border-radius: 12px;
+      background: white;
+      text-align: center;
+      min-height: 84px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stat .label {
+      font-size: 15px;
+      color: #5b6180;
+      line-height: 1;
+    }
+
+    .stat .value {
+      margin-top: 4px;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    #score {
+      color: var(--blue);
+    }
+
+    #high-score {
+      color: var(--green);
+    }
+
+    #speed {
+      color: #8f36ff;
+    }
+
+    .arena-card {
+      background: rgba(255, 255, 255, 0.82);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      height: min(320px, 58vw);
+      min-height: 230px;
+      max-height: 340px;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 3px solid #a2c9ff;
+      background:
+        linear-gradient(180deg, #dff3ff 0%, #d5edff 40%, #f7fdff 70%, #ffffff 100%);
+    }
+
+    .clouds {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.65;
+      background:
+        radial-gradient(circle at 14% 16%, #ffffff 0 28px, transparent 29px),
+        radial-gradient(circle at 23% 16%, #ffffff 0 24px, transparent 25px),
+        radial-gradient(circle at 55% 22%, #ffffff 0 30px, transparent 31px),
+        radial-gradient(circle at 67% 22%, #ffffff 0 23px, transparent 24px),
+        radial-gradient(circle at 83% 12%, #ffffff 0 26px, transparent 27px);
+      animation: drift 28s linear infinite;
+    }
+
+    @keyframes drift {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-60px);
+      }
+    }
+
+    .ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 20px;
+      background: repeating-linear-gradient(90deg, #3ea567 0 20px, #54bf79 20px 40px);
+      border-top: 3px solid #2d8c52;
+    }
+
+    .player {
+      position: absolute;
+      left: 92px;
+      bottom: 20px;
+      width: 68px;
+      height: 68px;
+      pointer-events: none;
+      z-index: 4;
+      transform-origin: center bottom;
+    }
+
+    .player img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .player.fallback {
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2f74ff, #29c5ff);
+      border: 3px solid #0f4ec4;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1;
+      padding: 6px;
+    }
+
+    .player.fallback::after {
+      content: attr(data-fallback-label);
+    }
+
+    .obstacle {
+      position: absolute;
+      bottom: 20px;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 8px;
+      display: grid;
+      place-items: end;
+    }
+
+    .obstacle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .obstacle.fallback {
+      background: linear-gradient(180deg, #ff9c4c, #f26230);
+      border: 3px solid #c8451a;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 16px;
+      color: #0d1b38;
+      pointer-events: none;
+      z-index: 6;
+      transition: opacity 180ms ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+    }
+
+    .overlay-panel {
+      background: rgba(255, 255, 255, 0.9);
+      border: 3px solid #a9c6ff;
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 12px 16px;
+      max-width: 94%;
+    }
+
+    .overlay h2 {
+      margin: 0;
+      font-family: "Fredoka", "Baloo 2", sans-serif;
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1;
+    }
+
+    .overlay p {
+      margin: 8px 0 0;
+      font-size: clamp(18px, 2.8vw, 24px);
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: "Fredoka", "Baloo 2", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn.warning {
+      background: var(--orange);
+      color: #fff;
+    }
+
+    .guide {
+      background: white;
+      border: 3px solid #dfe8ff;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 18px;
+      line-height: 1.25;
+      box-shadow: var(--shadow);
+    }
+
+    .guide strong {
+      color: #214fb5;
+    }
+
+    .guide code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 16px;
+      background: #f2f6ff;
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    .error {
+      display: none;
+      margin-top: 10px;
+      background: #ffeceb;
+      border: 3px solid #f19191;
+      color: #9f2020;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    @media (max-width: 920px) {
+      .hud {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .title {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .controls .btn {
+        width: 100%;
+      }
+
+      .player {
+        left: 56px;
+      }
+
+      .guide {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <section class="hud"
+             aria-label="Game stats">
+      <div class="title">
+        <h1>Sky Sprint</h1>
+        <p>Press space to jump over obstacles</p>
+      </div>
+      <div class="stat">
+        <div class="label">Score</div>
+        <div id="score"
+             class="value">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">High Score</div>
+        <div id="high-score"
+             class="value">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Speed</div>
+        <div id="speed"
+             class="value">1.0x</div>
+      </div>
+    </section>
+
+    <section class="arena-card">
+      <div id="arena"
+           class="arena"
+           aria-label="Jump game area"
+           tabindex="0">
+        <div class="clouds"
+             aria-hidden="true"></div>
+        <div id="player"
+             class="player">
+          <img id="player-image"
+               alt="Character">
+        </div>
+        <div id="overlay"
+             class="overlay">
+          <div class="overlay-panel">
+            <h2>Ready?</h2>
+            <p>Press Space or tap the game area to start.</p>
+          </div>
+        </div>
+        <div class="ground"
+             aria-hidden="true"></div>
+      </div>
+      <div id="error"
+           class="error"
+           role="alert"></div>
+    </section>
+
+    <section class="controls"
+             aria-label="Game controls">
+      <button id="start-btn"
+              class="btn primary"
+              type="button">Start game</button>
+      <button id="restart-btn"
+              class="btn warning"
+              type="button">Restart run</button>
+      <button id="reset-high-btn"
+              class="btn warning"
+              type="button">Reset high score</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const CONFIG_PATH = "./data/dino-config.json";
+      const STORAGE_KEY = "sky_sprint_high_score_v1";
+
+      const state = {
+        config: null,
+        running: false,
+        gameOver: false,
+        score: 0,
+        highScore: 0,
+        speed: 1,
+        elapsedMs: 0,
+        playerY: 0,
+        playerV: 0,
+        currentSpriteMode: "run",
+        lastFrameTs: 0,
+        nextSpawnAt: 0,
+        obstacles: []
+      };
+
+      const els = {
+        arena: document.getElementById("arena"),
+        player: document.getElementById("player"),
+        playerImage: document.getElementById("player-image"),
+        overlay: document.getElementById("overlay"),
+        score: document.getElementById("score"),
+        highScore: document.getElementById("high-score"),
+        speed: document.getElementById("speed"),
+        error: document.getElementById("error"),
+        startBtn: document.getElementById("start-btn"),
+        restartBtn: document.getElementById("restart-btn"),
+        resetHighBtn: document.getElementById("reset-high-btn")
+      };
+
+      function showError(message) {
+        els.error.textContent = message;
+        els.error.classList.add("show");
+      }
+
+      function clearError() {
+        els.error.textContent = "";
+        els.error.classList.remove("show");
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(min + Math.random() * (max - min + 1));
+      }
+
+      function loadHighScore() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = Number(raw);
+        state.highScore = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+      }
+
+      function saveHighScore() {
+        localStorage.setItem(STORAGE_KEY, String(Math.floor(state.highScore)));
+      }
+
+      function updateHud() {
+        els.score.textContent = String(Math.floor(state.score));
+        els.highScore.textContent = String(Math.floor(state.highScore));
+        els.speed.textContent = state.speed.toFixed(1) + "x";
+      }
+
+      function setOverlay(title, body) {
+        els.overlay.classList.remove("hidden");
+        els.overlay.innerHTML =
+          '<div class="overlay-panel"><h2>' + escapeHtml(title) + "</h2><p>" + escapeHtml(body) + "</p></div>";
+      }
+
+      function hideOverlay() {
+        els.overlay.classList.add("hidden");
+      }
+
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function validateConfig(data) {
+        if (!data || typeof data !== "object") {
+          throw new Error("Config file is not a valid object.");
+        }
+
+        if (!data.game || !data.player || !Array.isArray(data.obstacles) || data.obstacles.length === 0) {
+          throw new Error("Config must contain game, player, and at least one obstacle.");
+        }
+
+        const requiredGame = [
+          "groundHeight",
+          "gravity",
+          "jumpVelocity",
+          "baseSpeed",
+          "speedIncreaseEveryMs",
+          "speedIncreaseStep",
+          "spawnMinMs",
+          "spawnMaxMs",
+          "scorePerSecond"
+        ];
+
+        requiredGame.forEach(function (key) {
+          if (!Number.isFinite(data.game[key])) {
+            throw new Error("game." + key + " must be a number.");
+          }
+        });
+
+        if (!Number.isFinite(data.player.width) || !Number.isFinite(data.player.height)) {
+          throw new Error("player width and height must be numbers.");
+        }
+
+        if (typeof data.player.runImage !== "string" || typeof data.player.jumpImage !== "string") {
+          throw new Error("player runImage and jumpImage must be strings.");
+        }
+
+        if (!data.player.hitbox || !Number.isFinite(data.player.hitbox.width) || !Number.isFinite(data.player.hitbox.height)) {
+          throw new Error("player hitbox is missing width/height.");
+        }
+
+        data.obstacles.forEach(function (obs, index) {
+          if (!obs || typeof obs.id !== "string") {
+            throw new Error("Obstacle at index " + index + " needs an id.");
+          }
+          ["width", "height", "yOffset"].forEach(function (field) {
+            if (!Number.isFinite(obs[field])) {
+              throw new Error("Obstacle " + obs.id + " needs numeric " + field + ".");
+            }
+          });
+          if (typeof obs.image !== "string") {
+            throw new Error("Obstacle " + obs.id + " image must be a string path.");
+          }
+          if (!obs.hitbox || !Number.isFinite(obs.hitbox.width) || !Number.isFinite(obs.hitbox.height)) {
+            throw new Error("Obstacle " + obs.id + " hitbox is invalid.");
+          }
+        });
+      }
+
+      async function loadConfig() {
+        const response = await fetch(CONFIG_PATH, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Cannot load " + CONFIG_PATH + ". Use a local server in VS Code.");
+        }
+        const data = await response.json();
+        validateConfig(data);
+        state.config = data;
+      }
+
+      function resolveAssetUrl(path) {
+        try {
+          return new URL(path, window.location.href).href;
+        } catch (_error) {
+          return path;
+        }
+      }
+
+      function setupPlayerSprite() {
+        const p = state.config.player;
+        els.player.style.width = p.width + "px";
+        els.player.style.height = p.height + "px";
+        els.playerImage.alt = "Runner character";
+        els.playerImage.onload = function () {
+          els.playerImage.style.display = "";
+          els.player.classList.remove("fallback");
+          els.player.removeAttribute("data-fallback-label");
+        };
+        els.playerImage.onerror = function () {
+          els.playerImage.style.display = "none";
+          els.player.classList.add("fallback");
+          els.player.setAttribute("data-fallback-label", "CHAR");
+          showError("Character image could not load. Check paths in games/data/dino-config.json.");
+        };
+        state.currentSpriteMode = "run";
+        els.playerImage.src = resolveAssetUrl(p.runImage);
+      }
+
+      function setPlayerImage(isJumping) {
+        const mode = isJumping ? "jump" : "run";
+        if (state.currentSpriteMode === mode) {
+          return;
+        }
+        const src = mode === "jump" ? state.config.player.jumpImage : state.config.player.runImage;
+        state.currentSpriteMode = mode;
+        els.playerImage.style.display = "";
+        els.player.classList.remove("fallback");
+        els.player.removeAttribute("data-fallback-label");
+        els.playerImage.src = resolveAssetUrl(src);
+      }
+
+      function getArenaHeight() {
+        return els.arena.clientHeight;
+      }
+
+      function getPlayerWorldRect() {
+        const cfg = state.config;
+        const hit = cfg.player.hitbox;
+        const left = parseFloat(getComputedStyle(els.player).left) || 92;
+        const arenaHeight = getArenaHeight();
+        const playerTop = arenaHeight - cfg.game.groundHeight - cfg.player.height - state.playerY;
+        return {
+          x: left + hit.x,
+          y: playerTop + hit.y,
+          width: hit.width,
+          height: hit.height
+        };
+      }
+
+      function getObstacleWorldRect(obstacle) {
+        const cfg = state.config;
+        const hit = obstacle.def.hitbox;
+        const arenaHeight = getArenaHeight();
+        const top = arenaHeight - cfg.game.groundHeight - obstacle.def.height - obstacle.def.yOffset;
+        return {
+          x: obstacle.x + hit.x,
+          y: top + hit.y,
+          width: hit.width,
+          height: hit.height
+        };
+      }
+
+      function intersects(a, b) {
+        return a.x < b.x + b.width &&
+          a.x + a.width > b.x &&
+          a.y < b.y + b.height &&
+          a.y + a.height > b.y;
+      }
+
+      function spawnObstacle(nowMs) {
+        const cfg = state.config;
+        const def = cfg.obstacles[randomInt(0, cfg.obstacles.length - 1)];
+        const obstacleEl = document.createElement("div");
+        obstacleEl.className = "obstacle";
+        obstacleEl.style.width = def.width + "px";
+        obstacleEl.style.height = def.height + "px";
+        obstacleEl.style.bottom = (cfg.game.groundHeight + def.yOffset) + "px";
+
+        const img = document.createElement("img");
+        img.alt = def.id + " obstacle";
+        img.src = def.image;
+        img.onerror = function () {
+          obstacleEl.classList.add("fallback");
+          img.style.display = "none";
+          showError("An obstacle image could not load. Check assets and dino-config.json paths.");
+        };
+
+        obstacleEl.appendChild(img);
+        els.arena.appendChild(obstacleEl);
+
+        state.obstacles.push({
+          id: def.id,
+          def: def,
+          x: els.arena.clientWidth + 20,
+          el: obstacleEl
+        });
+
+        state.nextSpawnAt = nowMs + randomInt(cfg.game.spawnMinMs, cfg.game.spawnMaxMs);
+      }
+
+      function clearObstacles() {
+        state.obstacles.forEach(function (item) {
+          item.el.remove();
+        });
+        state.obstacles = [];
+      }
+
+      function resetRunFields() {
+        state.score = 0;
+        state.elapsedMs = 0;
+        state.speed = 1;
+        state.playerY = 0;
+        state.playerV = 0;
+        state.currentSpriteMode = "jump";
+        state.lastFrameTs = 0;
+        state.nextSpawnAt = 0;
+        clearObstacles();
+        setPlayerImage(false);
+        renderPlayer();
+        updateHud();
+      }
+
+      function renderPlayer() {
+        els.player.style.transform = "translateY(" + (-state.playerY) + "px)";
+      }
+
+      function jump() {
+        if (!state.running || state.gameOver) {
+          return;
+        }
+        if (state.playerY > 0.1) {
+          return;
+        }
+        state.playerV = state.config.game.jumpVelocity;
+      }
+
+      function startGame() {
+        if (!state.config) {
+          return;
+        }
+        clearError();
+        resetRunFields();
+        state.running = true;
+        state.gameOver = false;
+        state.nextSpawnAt = performance.now() + randomInt(state.config.game.spawnMinMs, state.config.game.spawnMaxMs);
+        hideOverlay();
+        requestAnimationFrame(loop);
+      }
+
+      function endGame() {
+        state.gameOver = true;
+        state.running = false;
+        if (state.score > state.highScore) {
+          state.highScore = state.score;
+          saveHighScore();
+        }
+        updateHud();
+        setOverlay("Game Over", "Press Space, Enter, or Restart to run again.");
+      }
+
+      function restartGame() {
+        startGame();
+      }
+
+      function updatePhysics(dtScale) {
+        const cfg = state.config.game;
+        state.playerY += state.playerV * dtScale;
+        state.playerV -= cfg.gravity * dtScale;
+
+        if (state.playerY <= 0) {
+          state.playerY = 0;
+          state.playerV = 0;
+        }
+
+        setPlayerImage(state.playerY > 0.1);
+        renderPlayer();
+      }
+
+      function updateObstacles(dtScale) {
+        const cfg = state.config.game;
+        const pxPerFrame = (cfg.baseSpeed * state.speed) * dtScale;
+
+        state.obstacles.forEach(function (obstacle) {
+          obstacle.x -= pxPerFrame;
+          obstacle.el.style.transform = "translateX(" + obstacle.x + "px)";
+        });
+
+        state.obstacles = state.obstacles.filter(function (obstacle) {
+          const keep = obstacle.x + obstacle.def.width > -8;
+          if (!keep) {
+            obstacle.el.remove();
+          }
+          return keep;
+        });
+      }
+
+      function updateDifficulty() {
+        const cfg = state.config.game;
+        const jumps = Math.floor(state.elapsedMs / cfg.speedIncreaseEveryMs);
+        state.speed = 1 + jumps * cfg.speedIncreaseStep;
+      }
+
+      function updateScore(deltaMs) {
+        state.score += (deltaMs / 1000) * state.config.game.scorePerSecond;
+        if (state.score > state.highScore) {
+          state.highScore = state.score;
+          saveHighScore();
+        }
+      }
+
+      function checkCollisions() {
+        const playerRect = getPlayerWorldRect();
+        for (let i = 0; i < state.obstacles.length; i += 1) {
+          const obstacleRect = getObstacleWorldRect(state.obstacles[i]);
+          if (intersects(playerRect, obstacleRect)) {
+            endGame();
+            return;
+          }
+        }
+      }
+
+      function loop(ts) {
+        if (!state.running || state.gameOver) {
+          return;
+        }
+
+        if (!state.lastFrameTs) {
+          state.lastFrameTs = ts;
+        }
+
+        const deltaMs = Math.min(40, ts - state.lastFrameTs);
+        state.lastFrameTs = ts;
+        state.elapsedMs += deltaMs;
+
+        const dtScale = deltaMs / (1000 / 60);
+        updatePhysics(dtScale);
+        updateDifficulty();
+        updateObstacles(dtScale);
+
+        if (ts >= state.nextSpawnAt) {
+          spawnObstacle(ts);
+        }
+
+        checkCollisions();
+        updateScore(deltaMs);
+        updateHud();
+
+        if (state.running && !state.gameOver) {
+          requestAnimationFrame(loop);
+        }
+      }
+
+      function onActionPress() {
+        if (!state.running && !state.gameOver) {
+          startGame();
+          return;
+        }
+
+        if (state.gameOver) {
+          restartGame();
+          return;
+        }
+
+        jump();
+      }
+
+      function setupEvents() {
+        document.addEventListener("keydown", function (event) {
+          if (event.code === "Space") {
+            event.preventDefault();
+            onActionPress();
+          } else if (event.code === "Enter" && state.gameOver) {
+            event.preventDefault();
+            restartGame();
+          }
+        });
+
+        els.arena.addEventListener("pointerdown", function () {
+          onActionPress();
+        });
+
+        els.startBtn.addEventListener("click", function () {
+          startGame();
+        });
+
+        els.restartBtn.addEventListener("click", function () {
+          restartGame();
+        });
+
+        els.resetHighBtn.addEventListener("click", function () {
+          state.highScore = 0;
+          saveHighScore();
+          updateHud();
+        });
+      }
+
+      async function init() {
+        setupEvents();
+        loadHighScore();
+        updateHud();
+        setOverlay("Ready?", "Press Space or tap the game area to start.");
+
+        try {
+          await loadConfig();
+          setupPlayerSprite();
+          renderPlayer();
+          updateHud();
+        } catch (error) {
+          showError(error.message);
+          setOverlay("Config Error", "Fix games/data/dino-config.json then reload.");
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+
+</html>

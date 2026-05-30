@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" role="img" aria-label="Bird obstacle">
+  <rect width="120" height="80" fill="none"/>
+  <ellipse cx="60" cy="42" rx="30" ry="18" fill="#ff8f39"/>
+  <circle cx="84" cy="36" r="12" fill="#ff8f39"/>
+  <circle cx="87" cy="34" r="3" fill="#1d2338"/>
+  <polygon points="98,38 114,44 98,50" fill="#ffd84b"/>
+  <path d="M24 36 Q44 16 56 30" stroke="#e46a10" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M24 46 Q44 66 56 52" stroke="#e46a10" stroke-width="8" fill="none" stroke-linecap="round"/>
+</svg>

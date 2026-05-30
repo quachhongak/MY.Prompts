@@ -1,0 +1,66 @@
+{
+	"game": {
+		"groundHeight": 20,
+		"gravity": 0.9,
+		"jumpVelocity": 16,
+		"baseSpeed": 7,
+		"speedIncreaseEveryMs": 9000,
+		"speedIncreaseStep": 0.45,
+		"spawnMinMs": 900,
+		"spawnMaxMs": 1700,
+		"scorePerSecond": 12
+	},
+	"player": {
+		"width": 68,
+		"height": 68,
+		"runImage": "./assets/character/runner.svg",
+		"jumpImage": "./assets/character/runner-jump.svg",
+		"hitbox": {
+			"x": 10,
+			"y": 10,
+			"width": 46,
+			"height": 54
+		}
+	},
+	"obstacles": [
+		{
+			"id": "cactus",
+			"image": "./assets/obstacles/cactus.svg",
+			"width": 42,
+			"height": 72,
+			"yOffset": 0,
+			"hitbox": {
+				"x": 6,
+				"y": 4,
+				"width": 30,
+				"height": 66
+			}
+		},
+		{
+			"id": "rock",
+			"image": "./assets/obstacles/rock.svg",
+			"width": 56,
+			"height": 46,
+			"yOffset": 0,
+			"hitbox": {
+				"x": 4,
+				"y": 4,
+				"width": 48,
+				"height": 38
+			}
+		},
+		{
+			"id": "bird",
+			"image": "./assets/obstacles/bird.svg",
+			"width": 62,
+			"height": 42,
+			"yOffset": 54,
+			"hitbox": {
+				"x": 4,
+				"y": 8,
+				"width": 54,
+				"height": 26
+			}
+		}
+	]
+}

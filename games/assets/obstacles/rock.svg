@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" role="img" aria-label="Rock obstacle">
+  <rect width="120" height="80" fill="none"/>
+  <path d="M10 70 L18 38 L38 18 L72 10 L102 24 L110 52 L98 70 Z" fill="#6f7d93"/>
+  <path d="M30 56 L44 38 L60 32 L76 38 L68 54 Z" fill="#94a3bd"/>
+</svg>
