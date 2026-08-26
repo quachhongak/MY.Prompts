@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizational Maturity Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F6F8;
+    --card: #FFFFFF;
+    --ink: #1B2430;
+    --muted: #5B6472;
+    --border: #E2E5EA;
+    --accent: #2E4C74;
+    --accent-deep: #223A5A;
+    --accent-tint: #EAEFF5;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 48px 20px 80px;
+  }
+
+  .app { width: 100%; max-width: 760px; }
+
+  h1, h2, h3, .num {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 600;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+
+  h1 { font-size: 28px; line-height: 1.3; }
+
+  .lede { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 12px 0 6px; max-width: 58ch; }
+
+  .scale-hint {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--accent-tint);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 18px 0 34px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* --- Progress bar --- */
+  .progress-wrap {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding: 10px 0 18px;
+    z-index: 5;
+  }
+  .progress-label {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .progress-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.2s ease;
+  }
+
+  /* --- Domain sections --- */
+  .domain-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 26px 24px;
+    margin-bottom: 20px;
+  }
+
+  .domain-head { margin-bottom: 4px; }
+  .domain-name { font-size: 19px; }
+  .domain-desc { font-size: 13.5px; color: var(--muted); margin: 6px 0 20px; }
+
+  .question-row { margin-bottom: 18px; }
+  .question-row:last-child { margin-bottom: 0; }
+
+  .question-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .scale {
+    display: flex;
+    gap: 8px;
+  }
+
+  .scale-option { position: relative; flex: 1; }
+
+  .scale-option input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .scale-option span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .scale-option input:checked + span {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .scale-option input:focus-visible + span {
+    outline: 2px solid var(--accent-deep);
+    outline-offset: 2px;
+  }
+
+  .scale-option:hover span { border-color: var(--accent); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px 20px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, opacity 0.15s ease;
+    margin-top: 6px;
+  }
+  .btn-primary:hover { background: var(--accent-deep); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-back {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0 0 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-back:hover { color: var(--accent); }
+
+  /* --- Results: overall card --- */
+  .overall-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 30px 26px;
+    margin: 20px 0 30px;
+    text-align: center;
+  }
+
+  .overall-score { font-size: 46px; font-weight: 700; line-height: 1; }
+  .overall-score span { font-size: 20px; font-weight: 500; color: var(--muted); }
+
+  .badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    margin: 14px 0 16px;
+    letter-spacing: 0.02em;
+  }
+
+  .overall-text { font-size: 14.5px; color: var(--muted); line-height: 1.6; max-width: 48ch; margin: 0 auto; }
+
+  /* --- Radar chart --- */
+  .radar-section { margin: 34px 0; }
+  .radar-heading { font-size: 18px; margin-bottom: 4px; }
+  .radar-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 18px; }
+  .radar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .radar-card svg { max-width: 340px; width: 100%; height: auto; }
+  .radar-axis-label { font-family: 'Inter', sans-serif; font-size: 12px; fill: var(--ink); font-weight: 600; }
+  .radar-axis-score { font-family: 'Inter', sans-serif; font-size: 11px; fill: var(--muted); }
+
+  /* --- Domain breakdown cards --- */
+  .breakdown-section { margin: 34px 0; }
+  .breakdown-heading { font-size: 18px; margin-bottom: 4px; }
+  .breakdown-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 18px; }
+
+  .domain-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+  }
+
+  .domain-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .domain-card-name { font-size: 16px; }
+  .domain-card-score { font-size: 15px; color: var(--muted); font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
+
+  .bar-track { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+  .bar-fill { height: 100%; border-radius: 4px; }
+
+  .domain-card-text { font-size: 14px; color: var(--muted); line-height: 1.55; margin: 0; }
+
+  /* --- Scoring guide (details) --- */
+  .guide-section { margin: 34px 0 0; }
+  .guide-section summary {
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 14px 0;
+    color: var(--accent);
+  }
+  .guide-domain { margin-bottom: 22px; }
+  .guide-domain h4 { font-size: 14px; margin: 0 0 10px; font-family: 'Space Grotesk', sans-serif; }
+  .guide-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .guide-table th, .guide-table td { text-align: left; padding: 8px 10px; border-top: 1px solid var(--border); }
+  .guide-table th { background: var(--accent-tint); font-weight: 600; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 23px; }
+    .domain-section { padding: 20px 16px; }
+    .scale { gap: 5px; }
+    .scale-option span { height: 36px; font-size: 13px; }
+    .overall-score { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== Screen 1: Assessment ===================== -->
+  <section id="screen-form" class="screen active">
+    <p class="eyebrow">Organizational Maturity Assessment</p>
+    <h1>Assess your organization across 5 domains</h1>
+    <p class="lede">Rate each statement honestly based on how things actually work today, not how you'd like them to work.</p>
+    <div class="scale-hint" id="scale-hint-text"><!-- injected --></div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-count">0 of 25 answered</span>
+        <span id="progress-percent">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <form id="assessment-form"><div id="domains-container"></div>
+      <button type="submit" class="btn-primary" id="submit-btn" disabled>See my results</button>
+    </form>
+  </section>
+
+  <!-- ===================== Screen 2: Results ===================== -->
+  <section id="screen-result" class="screen">
+    <button type="button" id="back-btn" class="btn-back">&larr; Back to assessment</button>
+    <p class="eyebrow">Your results</p>
+    <h1>Assessment results</h1>
+
+    <div class="overall-card">
+      <div class="overall-score"><span id="overall-score">0.0</span><span> / 5</span></div>
+      <div class="badge" id="overall-badge">—</div>
+      <p class="overall-text" id="overall-text">—</p>
+    </div>
+
+    <div class="radar-section">
+      <h2 class="radar-heading">Domain scores at a glance</h2>
+      <p class="radar-sub">Each axis represents one domain, scored from 0 (center) to 5 (edge).</p>
+      <div class="radar-card"><div id="radar-chart"></div></div>
+    </div>
+
+    <div class="breakdown-section">
+      <h2 class="breakdown-heading">Domain breakdown</h2>
+      <p class="breakdown-sub">Your average score and interpretation for each domain.</p>
+      <div id="domain-breakdown"></div>
+    </div>
+
+    <details class="guide-section">
+      <summary>View full scoring guide</summary>
+      <div id="scoring-guide"></div>
+    </details>
+  </section>
+
+</div>
+
+<script>
+/* ======================================================================
+   CONFIG — edit this section to update questions, wording, or bands.
+   Structure:
+     domains[]        : one entry per domain, in display order (must stay
+                         at 5 entries for the radar chart layout to work)
+       key             : short id used internally, no spaces
+       name            : display name
+       description     : one-line description shown under the domain title
+       questions[]     : exactly 5 question labels/prompts
+       bands[]         : 5 score bands, ordered low -> high, each with
+                          { min, max, level, text }
+     overallBands[]    : same band shape, applied to the overall average
+     scaleLabels       : { low, high } — captions for the 1–5 rating scale
+   ====================================================================== */
+  const CONFIG = {
+    scaleLabels: { low: "1 = Not in place", high: "5 = Fully mature" },
+
+    domains: [
+      {
+        key: "people",
+        name: "People",
+        description: "Roles, skills, and ownership across the organization.",
+        questions: ["Question 1", "Question 2", "Question 3", "Question 4", "Question 5"],
+        bands: [
+          { min: 0, max: 1, level: "Critical Gap",  text: "No clear ownership or skills in place; people-related exposure is high." },
+          { min: 1, max: 2, level: "Emerging",      text: "Roles and skills exist informally, but ownership is unclear and training is inconsistent." },
+          { min: 2, max: 3, level: "Developing",    text: "Key roles are identified and some training exists, but coverage and accountability are inconsistent." },
+          { min: 3, max: 4, level: "Established",   text: "Roles, responsibilities, and skills are well-defined and consistently maintained." },
+          { min: 4, max: 5, level: "Optimized",     text: "Strong ownership, skilled staff, and continuous development are embedded in the culture." }
+        ]
+      },
+      {
+        key: "process",
+        name: "Process",
+        description: "How consistently and reliably work gets done.",
+        questions: ["Question 1", "Question 2", "Question 3", "Question 4", "Question 5"],
+        bands: [
+          { min: 0, max: 1, level: "Critical Gap",  text: "Little to no formal process exists; work is ad hoc and undocumented." },
+          { min: 1, max: 2, level: "Emerging",      text: "Some processes exist but are inconsistent, undocumented, or rarely followed." },
+          { min: 2, max: 3, level: "Developing",    text: "Core processes are documented but not consistently applied or measured." },
+          { min: 3, max: 4, level: "Established",   text: "Processes are documented, consistently followed, and periodically reviewed." },
+          { min: 4, max: 5, level: "Optimized",     text: "Processes are standardized, measured, and continuously improved." }
+        ]
+      },
+      {
+        key: "policy",
+        name: "Policy",
+        description: "Formal rules, standards, and governance in place.",
+        questions: ["Question 1", "Question 2", "Question 3", "Question 4", "Question 5"],
+        bands: [
+          { min: 0, max: 1, level: "Critical Gap",  text: "No formal policies exist to guide decisions or behavior." },
+          { min: 1, max: 2, level: "Emerging",      text: "Policies exist in limited areas but are outdated or not enforced." },
+          { min: 2, max: 3, level: "Developing",    text: "Core policies are in place but awareness and enforcement are inconsistent." },
+          { min: 3, max: 4, level: "Established",   text: "Policies are current, communicated, and generally enforced." },
+          { min: 4, max: 5, level: "Optimized",     text: "Policies are comprehensive, well-understood, and actively governed." }
+        ]
+      },
+      {
+        key: "platform",
+        name: "Platform",
+        description: "The technology and systems that support the business.",
+        questions: ["Question 1", "Question 2", "Question 3", "Question 4", "Question 5"],
+        bands: [
+          { min: 0, max: 1, level: "Critical Gap",  text: "Technology is outdated, fragmented, or unsupported." },
+          { min: 1, max: 2, level: "Emerging",      text: "Core platforms exist but lack integration or modern capability." },
+          { min: 2, max: 3, level: "Developing",    text: "Platforms meet basic needs but have notable gaps or technical debt." },
+          { min: 3, max: 4, level: "Established",   text: "Platforms are modern, integrated, and reliably support the business." },
+          { min: 4, max: 5, level: "Optimized",     text: "Platforms are modern, highly integrated, and enable innovation." }
+        ]
+      },
+      {
+        key: "partner",
+        name: "Partner",
+        description: "Vendor and third-party relationships and oversight.",
+        questions: ["Question 1", "Question 2", "Question 3", "Question 4", "Question 5"],
+        bands: [
+          { min: 0, max: 1, level: "Critical Gap",  text: "No vendor/partner oversight exists; dependencies are unmanaged." },
+          { min: 1, max: 2, level: "Emerging",      text: "Some vendor relationships exist but are loosely managed." },
+          { min: 2, max: 3, level: "Developing",    text: "Key partners are identified but governance and performance tracking are limited." },
+          { min: 3, max: 4, level: "Established",   text: "Partner relationships are actively managed with clear expectations." },
+          { min: 4, max: 5, level: "Optimized",     text: "The partner ecosystem is strategically managed and adds measurable value." }
+        ]
+      }
+    ],
+
+    overallBands: [
+      { min: 0, max: 1, level: "Critical Gap",  text: "The organization is highly exposed across nearly all areas; immediate, foundational action is needed." },
+      { min: 1, max: 2, level: "Emerging",      text: "Foundational elements are inconsistent across the organization; broad improvement is needed." },
+      { min: 2, max: 3, level: "Developing",    text: "The organization has a mixed maturity profile — some areas are ahead of others." },
+      { min: 3, max: 4, level: "Established",   text: "The organization demonstrates solid, consistent maturity across domains." },
+      { min: 4, max: 5, level: "Optimized",     text: "The organization is a benchmark performer with strong maturity across all domains." }
+    ]
+  };
+/* ====================== end of editable CONFIG ====================== */
+
+  // Fixed 5-step color scale, applied by band position (low -> high),
+  // independent of the "level" text above so relabeling bands is safe.
+  const BAND_COLORS = ["#C0392B", "#DE7A34", "#E4B93A", "#7CAB5E", "#2E8B57"];
+
+  const TOTAL_QUESTIONS = CONFIG.domains.reduce((sum, d) => sum + d.questions.length, 0);
+
+  // Fixed label placement per axis index, tuned for a 5-axis pentagon
+  // (see angle math in buildRadar). Only valid for exactly 5 domains.
+  const LABEL_POS = [
+    { anchor: "middle", dy: -10 },
+    { anchor: "start",  dy: -2  },
+    { anchor: "start",  dy: 16  },
+    { anchor: "end",    dy: 16  },
+    { anchor: "end",    dy: -2  }
+  ];
+
+  function getBand(score, bands) {
+    for (let i = 0; i < bands.length; i++) {
+      const b = bands[i];
+      if (i === bands.length - 1) { if (score >= b.min) return b; }
+      else if (score >= b.min && score < b.max) return b;
+    }
+    return bands[0];
+  }
+
+  function bandColor(bands, band) {
+    const idx = bands.indexOf(band);
+    return BAND_COLORS[idx] ?? BAND_COLORS[0];
+  }
+
+  /* ---------- Build the form from CONFIG ---------- */
+  function buildForm() {
+    document.getElementById("scale-hint-text").textContent =
+      `${CONFIG.scaleLabels.low}  \u2192  ${CONFIG.scaleLabels.high}`;
+
+    const container = document.getElementById("domains-container");
+    CONFIG.domains.forEach(domain => {
+      const section = document.createElement("div");
+      section.className = "domain-section";
+
+      const head = document.createElement("div");
+      head.className = "domain-head";
+      head.innerHTML = `<h3 class="domain-name">${domain.name}</h3><p class="domain-desc">${domain.description}</p>`;
+      section.appendChild(head);
+
+      domain.questions.forEach((qText, qIndex) => {
+        const row = document.createElement("div");
+        row.className = "question-row";
+        const groupName = `${domain.key}-q${qIndex + 1}`;
+
+        let scaleHtml = `<div class="scale" data-group="${groupName}">`;
+        for (let v = 1; v <= 5; v++) {
+          scaleHtml += `
+            <label class="scale-option">
+              <input type="radio" name="${groupName}" value="${v}" required>
+              <span>${v}</span>
+            </label>`;
+        }
+        scaleHtml += `</div>`;
+
+        row.innerHTML = `<span class="question-label">${qText}</span>${scaleHtml}`;
+        section.appendChild(row);
+      });
+
+      container.appendChild(section);
+    });
+  }
+
+  /* ---------- Progress tracking ---------- */
+  function updateProgress() {
+    const answered = new Set();
+    document.querySelectorAll('#assessment-form input[type="radio"]:checked').forEach(i => answered.add(i.name));
+    const count = answered.size;
+    const pct = Math.round((count / TOTAL_QUESTIONS) * 100);
+    document.getElementById("progress-count").textContent = `${count} of ${TOTAL_QUESTIONS} answered`;
+    document.getElementById("progress-percent").textContent = `${pct}%`;
+    document.getElementById("progress-fill").style.width = pct + "%";
+    document.getElementById("submit-btn").disabled = count < TOTAL_QUESTIONS;
+  }
+
+  /* ---------- Scoring ---------- */
+  function computeScores() {
+    const data = new FormData(document.getElementById("assessment-form"));
+    const domainScores = {};
+    CONFIG.domains.forEach(domain => {
+      let sum = 0;
+      domain.questions.forEach((_, qIndex) => {
+        sum += Number(data.get(`${domain.key}-q${qIndex + 1}`));
+      });
+      domainScores[domain.key] = sum / domain.questions.length;
+    });
+    const overall = CONFIG.domains.reduce((s, d) => s + domainScores[d.key], 0) / CONFIG.domains.length;
+    return { domainScores, overall };
+  }
+
+  /* ---------- Radar chart ---------- */
+  function polar(angleDeg, r, cx, cy) {
+    const rad = (angleDeg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+
+  function buildRadar(domainScores) {
+    const cx = 150, cy = 150, R = 105;
+    const n = CONFIG.domains.length;
+
+    let grid = "";
+    for (let level = 1; level <= 5; level++) {
+      const r = R * (level / 5);
+      const pts = [];
+      for (let i = 0; i < n; i++) pts.push(polar(i * (360 / n), r, cx, cy));
+      grid += `<polygon points="${pts.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ")}" fill="none" stroke="var(--border)" stroke-width="1"/>`;
+    }
+
+    let axes = "";
+    let labels = "";
+    let dataPts = [];
+    CONFIG.domains.forEach((domain, i) => {
+      const angle = i * (360 / n);
+      const outer = polar(angle, R, cx, cy);
+      axes += `<line x1="${cx}" y1="${cy}" x2="${outer.x.toFixed(1)}" y2="${outer.y.toFixed(1)}" stroke="var(--border)" stroke-width="1"/>`;
+
+      const labelPt = polar(angle, R + 26, cx, cy);
+      const pos = LABEL_POS[i] || { anchor: "middle", dy: 0 };
+      const score = domainScores[domain.key];
+      labels += `
+        <text x="${labelPt.x.toFixed(1)}" y="${(labelPt.y + pos.dy).toFixed(1)}" text-anchor="${pos.anchor}" class="radar-axis-label">${domain.name}</text>
+        <text x="${labelPt.x.toFixed(1)}" y="${(labelPt.y + pos.dy + 13).toFixed(1)}" text-anchor="${pos.anchor}" class="radar-axis-score">${score.toFixed(1)}</text>`;
+
+      const r = R * (score / 5);
+      const p = polar(angle, r, cx, cy);
+      dataPts.push(p);
+    });
+
+    const dataPolygon = dataPts.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+    const dots = dataPts.map((p, i) => {
+      const domain = CONFIG.domains[i];
+      return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--accent)"><title>${domain.name}: ${domainScores[domain.key].toFixed(1)}</title></circle>`;
+    }).join("");
+
+    const svg = `
+      <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        ${grid}
+        ${axes}
+        <polygon points="${dataPolygon}" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="2"/>
+        ${dots}
+        ${labels}
+      </svg>`;
+    document.getElementById("radar-chart").innerHTML = svg;
+  }
+
+  /* ---------- Domain breakdown cards ---------- */
+  function buildBreakdown(domainScores) {
+    const container = document.getElementById("domain-breakdown");
+    container.innerHTML = "";
+    CONFIG.domains.forEach(domain => {
+      const score = domainScores[domain.key];
+      const band = getBand(score, domain.bands);
+      const color = bandColor(domain.bands, band);
+      const pct = Math.min(100, (score / 5) * 100);
+
+      const card = document.createElement("div");
+      card.className = "domain-card";
+      card.innerHTML = `
+        <div class="domain-card-top">
+          <span class="domain-card-name">${domain.name}</span>
+          <span class="domain-card-score">${score.toFixed(1)} / 5</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${color};"></div></div>
+        <span class="badge" style="background:${color};">${band.level}</span>
+        <p class="domain-card-text">${band.text}</p>`;
+      container.appendChild(card);
+    });
+  }
+
+  /* ---------- Scoring guide reference table ---------- */
+  function buildGuide() {
+    const container = document.getElementById("scoring-guide");
+    container.innerHTML = "";
+    CONFIG.domains.forEach(domain => {
+      const wrap = document.createElement("div");
+      wrap.className = "guide-domain";
+      let rows = "";
+      domain.bands.forEach((b, i) => {
+        rows += `<tr><td>${b.min}\u2013${b.max}</td><td><span class="badge" style="background:${BAND_COLORS[i]};">${b.level}</span></td><td>${b.text}</td></tr>`;
+      });
+      wrap.innerHTML = `<h4>${domain.name}</h4><table class="guide-table"><thead><tr><th>Score</th><th>Level</th><th>Interpretation</th></tr></thead><tbody>${rows}</tbody></table>`;
+      container.appendChild(wrap);
+    });
+  }
+
+  /* ---------- Screen control ---------- */
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- Init ---------- */
+  buildForm();
+  buildGuide();
+  updateProgress();
+
+  document.getElementById("assessment-form").addEventListener("change", updateProgress);
+
+  document.getElementById("assessment-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const { domainScores, overall } = computeScores();
+    const overallBand = getBand(overall, CONFIG.overallBands);
+    const overallColor = bandColor(CONFIG.overallBands, overallBand);
+
+    document.getElementById("overall-score").textContent = overall.toFixed(1);
+    document.getElementById("overall-badge").textContent = overallBand.level;
+    document.getElementById("overall-badge").style.background = overallColor;
+    document.getElementById("overall-text").textContent = overallBand.text;
+
+    buildRadar(domainScores);
+    buildBreakdown(domainScores);
+    showScreen("screen-result");
+  });
+
+  document.getElementById("back-btn").addEventListener("click", function () {
+    showScreen("screen-form");
+  });
+</script>
+</body>
+</html>
