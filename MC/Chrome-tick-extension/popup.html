@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cella Time Extension</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <h1>Cella Time</h1>
+
+      <form id="time-form">
+        <label for="day">Day</label>
+        <select id="day" name="day" required>
+          <option>Monday</option>
+          <option>Tuesday</option>
+          <option>Wednesday</option>
+          <option>Thursday</option>
+          <option>Friday</option>
+          <option>Saturday</option>
+          <option>Sunday</option>
+        </select>
+
+        <label for="time-spent">Time spent (hours)</label>
+        <input id="time-spent" name="timeSpent" type="number" min="0.25" step="0.25" placeholder="e.g. 2" required>
+
+        <label for="project">Project number</label>
+        <select id="project" name="project" required></select>
+
+        <label for="initiative">Initiative</label>
+        <select id="initiative" name="initiative" required></select>
+
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="2" placeholder="What did you work on?"></textarea>
+
+        <button type="submit" disabled>Add time</button>
+        <p id="form-message" class="message" role="alert" aria-live="polite"></p>
+      </form>
+
+      <section aria-labelledby="entries-heading">
+        <h2 id="entries-heading">Tracked time</h2>
+        <p id="empty-state">No time tracked yet.</p>
+        <ul id="entries" aria-live="polite"></ul>
+      </section>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
