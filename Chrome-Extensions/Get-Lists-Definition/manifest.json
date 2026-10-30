@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "SharePoint List Definition Copier",
+  "version": "1.0.0",
+  "description": "Copy the column definition (Name | Internal Name | Type | Required) of a SharePoint list from listedit.aspx.",
+  "icons": {
+    "128": "get-lists-definition.png"
+  },
+  "permissions": ["activeTab", "scripting", "clipboardWrite"],
+  "action": {
+    "default_icon": "get-lists-definition.png",
+    "default_popup": "popup.html",
+    "default_title": "Copy SharePoint list definition"
+  }
+}
