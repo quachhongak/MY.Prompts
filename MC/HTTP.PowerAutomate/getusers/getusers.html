@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basecamp Users</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.0.1/css/bootstrap.css">
+</head>
+<body class="p-4">
+    <h3>Basecamp users <small id="account" class="text-muted"></small></h3>
+    <a id="login" class="btn btn-primary mb-3" href="/login" style="display:none">Sign in with Basecamp</a>
+    <div id="msg"></div>
+    <table id="table" class="table table-striped table-sm" style="display:none">
+        <thead>
+            <tr>
+                <th></th><th>ID</th><th>Name</th><th>Email</th><th>Admin</th><th>Trashed</th><th>Created</th><th>Updated</th><th></th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const fmt = d => d ? new Date(d).toLocaleString() : '';
+
+        (async function () {
+            const msg = document.getElementById('msg');
+            const status = await (await fetch('/api/status')).json();
+            if (!status.authenticated) {
+                document.getElementById('login').style.display = '';
+                return;
+            }
+            msg.textContent = 'Loading...';
+            const res = await fetch('/api/users');
+            const data = await res.json();
+            if (!res.ok) {
+                msg.innerHTML = '<div class="text-danger">' + esc(data.error) + '</div>';
+                return;
+            }
+            msg.textContent = data.people.length + ' users';
+            document.getElementById('account').textContent = '- ' + data.account;
+            document.querySelector('#table tbody').innerHTML = data.people.map(p => `
+                <tr>
+                    <td><img src="${esc(p.avatar_url)}" width="32" height="32" class="rounded-circle"></td>
+                    <td>${esc(p.id)}</td>
+                    <td>${esc(p.name)}</td>
+                    <td>${esc(p.email_address)}</td>
+                    <td>${p.admin ? 'Yes' : 'No'}</td>
+                    <td>${p.trashed ? 'Yes' : 'No'}</td>
+                    <td>${esc(fmt(p.created_at))}</td>
+                    <td>${esc(fmt(p.updated_at))}</td>
+                    <td><a href="${esc(p.app_url)}" target="_blank" rel="noopener">Open</a></td>
+                </tr>`).join('');
+            document.getElementById('table').style.display = '';
+        })();
+    </script>
+</body>
+</html>
